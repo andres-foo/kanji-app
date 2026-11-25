@@ -80,7 +80,7 @@ export async function kanjiRedesignView(literal: string, base: string, q = "") {
   const compKw = new Map(
     comps.length
       ? (db.query(`SELECT literal, keyword FROM kanjis WHERE literal IN (${comps.map(() => "?").join(",")})`).all(...comps) as { literal: string; keyword: string | null }[])
-          .map((r) => [r.literal, keywordText(r.keyword).split(",")[0]])
+          .map((r) => [r.literal, keywordText(r.keyword)])
       : [],
   );
   const compFor = (db.query(`SELECT literal, keyword, jlpt, added, unfinished, low_priority, components FROM kanjis WHERE components LIKE ? ESCAPE '\\' AND literal != ? ORDER BY COALESCE(added,0) DESC, COALESCE(jlpt,0) DESC`)
