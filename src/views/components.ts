@@ -14,13 +14,16 @@ type ComponentUses = { priority: number; other: number };
 const tile = (row: ComponentRow, use: ComponentUses) => {
   const keyword = keywordText(row.keyword);
   const total = use.priority + use.other;
+  const unused = total === 0;
   const label = use.other > 0 ? `${use.priority}+${use.other}` : String(use.priority);
-  const title = `Used as a component in ${total} kanji: ${use.priority} priority, ${use.other} non-priority`;
-  return `<div class="ctile">
+  const title = unused
+    ? "Not used as a component in any kanji yet"
+    : `Used as a component in ${total} kanji: ${use.priority} priority, ${use.other} non-priority`;
+  return `<div class="ctile${unused ? " nouse" : ""}">
     <div class="ctop">
       <input class="cbox" type="checkbox" name="literal" value="${esc(row.literal)}" form="component-group-form" aria-label="Select ${esc(row.literal)}">
       <a class="ckanji" href="/kanji/${enc(row.literal)}" aria-label="Open ${esc(row.literal)}">${esc(row.literal)}</a>
-      <span class="cuses" title="${title}">${label}</span>
+      <span class="cuses${unused ? " nouse" : ""}" title="${title}" aria-label="${title}">${unused ? "⚠ 0" : label}</span>
     </div>
     ${keyword ? `<span class="ckw" title="${esc(keyword)}">${esc(keyword)}</span>` : ""}
   </div>`;
@@ -51,6 +54,10 @@ export function componentsPage() {
       uses.set(token, counts);
     }
   }
+  const unusedCount = rows.filter((row) => {
+    const use = uses.get(row.literal);
+    return !use || use.priority + use.other === 0;
+  }).length;
   const groups = new Map<number, ComponentRow[]>();
   for (const row of rows) {
     const group = Number(row.component_group ?? 0) || 0;
@@ -77,7 +84,14 @@ export function componentsPage() {
       <button class="pill ghost sm" type="submit" name="action" value="ungroup">Mark ungrouped</button>
     </div>
   </form>`;
+  const banner = unusedCount
+    ? `<div class="cwarnbar" role="status">
+      <span class="cwarnbar-text">You have <b>${unusedCount}</b> component${unusedCount === 1 ? "" : "s"} with no usage</span>
+      <span class="sub">List ${unusedCount === 1 ? "it" : "them"} as a component of a kanji to count usage.</span>
+    </div>`
+    : "";
   const body = `<div class="listhead"><div><h1>Components</h1><p class="sub">${rows.length} component kanji · ${groupNumbers.length} groups</p></div></div>
+    ${banner}
     ${rows.length ? toolbar : ""}
     ${sections.length ? `<div class="card listcard">${sections.join("")}</div>` : `<div class="card listempty"><h2>No components yet</h2><p class="sub">Mark a kanji as a component on its edit page.</p></div>`}
     ${rows.length ? `<script src="/js/components.js" defer></script>` : ""}`;

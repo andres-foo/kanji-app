@@ -586,6 +586,17 @@ html[data-input="pad"] body.keys .reviewbar .pad{display:inline-flex}
 [data-theme="dark"] .cuses{background:#34373d;color:#c7cbd2}
 [data-theme="dark"] .cgroup select{background:#26282c;border-color:#3a3d44}
 [data-theme="dark"] .ckw{color:#a9adb5}
+/* components with no usage: amber banner on top of the page and a warning chip on the tile */
+.cwarnbar{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-bottom:14px;padding:11px 15px;border:1px solid #f0d9a8;border-radius:12px;background:#fff8e6;color:#8a5a00}
+.cwarnbar::before{content:"⚠";font-size:13px;line-height:1}
+.cwarnbar-text{font-size:12.5px;font-weight:800}
+.cwarnbar .sub{margin-top:0;color:#8a6a2a;font-size:12px;font-weight:700}
+.ctile.nouse{background:#fffaef;box-shadow:inset 0 0 0 1px #f0d9a8}
+.cuses.nouse{background:#fbe0ac;color:#7a4d00}
+[data-theme="dark"] .cwarnbar{background:#33301f;border-color:#4e4326;color:#e8c56b}
+[data-theme="dark"] .cwarnbar .sub{color:#b79a5c}
+[data-theme="dark"] .ctile.nouse{background:#2b281d;box-shadow:inset 0 0 0 1px #4a3f22}
+[data-theme="dark"] .cuses.nouse{background:#4d4022;color:#e8c56b}
 @media(max-width:600px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ctools{gap:7px}.ccount{min-width:0}}
 .listsection + .listsection{margin-top:22px;padding-top:18px;border-top:1px solid #f0f1f4}
 .listsechead{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
