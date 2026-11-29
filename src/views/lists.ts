@@ -56,7 +56,7 @@ export function jlptPage(url: URL) {
     </section>`;
   }).filter(Boolean);
   const tab = (id: string, text: string, count: number) => `<a class="tab${filter === id ? " on" : ""}" href="/jlpt${id === "all" ? "" : `?show=${id}`}">${text} ${count}</a>`;
-  const head = `<div class="listhead left"><div><h1>JLPT</h1><p class="sub">${rows.length} kanji · ${levels.size} levels</p></div>${rows.length ? `<div class="tabs">${tab("all", "All", rows.length)}${tab("finished", "Finished", finishedTotal)}${tab("unfinished", "Unfinished", unfinishedTotal)}${tab("not-added", "Not added", notAddedTotal)}</div>` : ""}</div>`;
+  const head = `<div class="listhead left"><div><h1>JLPT</h1></div>${rows.length ? `<div class="tabs">${tab("all", "All", rows.length)}${tab("finished", "Finished", finishedTotal)}${tab("unfinished", "Unfinished", unfinishedTotal)}${tab("not-added", "Not added", notAddedTotal)}</div>` : ""}</div>`;
   const empty = sections.length
     ? ""
     : emptyCard(
@@ -113,7 +113,7 @@ export function myListPage(url: URL) {
   const showTab = (id: string, text: string, count: number) => `<a class="tab${show === id ? " on" : ""}" href="${href({ show: id })}">${text} ${count}</a>`;
   const head = `<div class="listhead">
     <div class="listmain">
-      <div><h1>Your kanji</h1><p class="sub">${allRows.length} characters · ${finishedTotal} finished · ${unfinishedTotal} unfinished</p></div>
+      <div><h1>Your kanji</h1></div>
       ${allRows.length ? `<div class="tabs">${showTab("all", "All", allRows.length)}${showTab("finished", "Finished", finishedTotal)}${showTab("unfinished", "Unfinished", unfinishedTotal)}</div>` : ""}
     </div>
     ${allRows.length ? `<div class="tabs">${byTab("date", "By date added")}${byTab("score", "By score")}</div>` : ""}
