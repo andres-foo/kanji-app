@@ -3,6 +3,7 @@
 CREATE TABLE IF NOT EXISTS user_kanjis (
   literal TEXT PRIMARY KEY,
   components TEXT,
+  -- NULL: show the reference forms; '': the user cleared them on purpose
   other_forms TEXT,
   related TEXT,
   story TEXT,

@@ -21,9 +21,10 @@ db.run("ATTACH DATABASE ? AS ref", [REFERENCE_DB_PATH]);
 db.run("ATTACH DATABASE ? AS phr", [PHRASE_DB_PATH]);
 
 // other_forms is reference data, but the user can override it from the edit
-// page now that kanji data is split: the override lives in user_kanjis and the
-// combined view prefers it. Databases created before the override get the
-// column on startup.
+// page now that kanji data is split: the override lives in user_kanjis. A NULL
+// column means "no opinion" and the reference value shows; an empty string is
+// an explicit override that hides the reference forms. Databases created
+// before the override get the column on startup.
 if (db.query(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_kanjis'`).get()
   && !(db.query(`PRAGMA table_info(user_kanjis)`).all() as { name: string }[]).some((column) => column.name === "other_forms")) {
   db.run(`ALTER TABLE user_kanjis ADD COLUMN other_forms TEXT`);
@@ -33,7 +34,8 @@ if (db.query(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_
 // level or is a school-grade kanji (kyoiku 1-6 or jinmeiyo 8), 1 otherwise.
 db.run(`CREATE TEMP VIEW IF NOT EXISTS kanjis AS
   SELECT k.literal, k.meanings, k.onReadings, k.kunReadings, k.strokes,
-         k.jlpt, k.frequency, k.grade, u.components, COALESCE(u.other_forms, k.other_forms) AS other_forms,
+         k.jlpt, k.frequency, k.grade, u.components,
+         CASE WHEN u.other_forms IS NULL THEN k.other_forms ELSE u.other_forms END AS other_forms,
          u.story, u.added, u.score, u.added_at, u.unfinished,
          u.is_component, u.component_group, u.related,
          CASE WHEN k.jlpt IS NOT NULL OR k.grade BETWEEN 1 AND 8 THEN 0 ELSE 1 END AS low_priority,

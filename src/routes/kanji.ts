@@ -59,6 +59,10 @@ export async function updateKanji(req: Request, literal: string) {
   const form = await req.formData();
   const back = safeBack(form.get("back"));
   const text = (name: string) => String(form.get(name) ?? "").replace(/\r\n?/g, "\n").trim() || null;
+  // An empty other-forms field is a real answer, not "no opinion": the view only
+  // falls back to the reference forms when the column is NULL, so an override
+  // cleared on purpose is stored as "" and hides them.
+  const otherForms = String(form.get("other_forms") ?? "").replace(/\r\n?/g, "\n").trim();
   const flag = (name: string) => (form.get(name) ? 1 : 0);
   const added = flag("added");
   try {
@@ -96,7 +100,7 @@ export async function updateKanji(req: Request, literal: string) {
          due_date = excluded.due_date,
          last_reviewed = excluded.last_reviewed,
          added = excluded.added`,
-      [literal, text("keyword"), text("components"), text("other_forms"), text("related"), text("story"),
+      [literal, text("keyword"), text("components"), otherForms, text("related"), text("story"),
        flag("unfinished"), isComponent, componentGroup, score, dueDate, lastReviewed, added, added],
     );
   } catch (e) {

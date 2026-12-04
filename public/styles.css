@@ -111,7 +111,7 @@ h1 .lite{color:var(--muted);font-weight:400}
 .comp.unf{border:1px dashed var(--cyan)}
 .details{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
 .detail{background:#f6f7f9;border-radius:13px;padding:9px 11px}
-.detail span{display:block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.detail > span{display:block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .detail b{display:block;font-size:12.5px;margin-top:4px}
 .detail .kl{font-family:var(--jp);text-decoration:none;color:inherit}
 .detail .kl+.kl{margin-left:7px}
@@ -372,7 +372,7 @@ a.comp:hover{background:#e9ecf1}
 .kw{font-size:26px}
 .kmean{font-size:15px}
 .comp span{font-size:12px}
-.detail span{font-size:9.5px}
+.detail > span{font-size:9.5px}
 .detail b{font-size:15px}
 .exmean{font-size:11.5px}
 .exmore summary{font-size:12px}

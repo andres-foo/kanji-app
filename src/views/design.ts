@@ -176,16 +176,27 @@ export async function kanjiRedesignView(literal: string, base: string, q = "") {
 
   // Related and other forms hold kanji lists, usually separated by semicolons.
   // Link the characters the database knows and leave the rest as plain text.
+  // Radical and compatibility variants (⼩ U+2F29 for 小 U+5C0F, often pasted
+  // from a radical list) resolve through their NFKC form, so they still link to
+  // the kanji page; the value is shown exactly as it was entered.
   const linkedKanji = (value: string | null) => {
     const tokens = [...new Set(String(value ?? "").split(/[\s;、,]+/).map((t) => t.trim()).filter(Boolean))];
     if (!tokens.length) return null;
+    const variants = tokens.map((t) => {
+      const nfkc = t.normalize("NFKC");
+      return nfkc && nfkc !== t ? [t, nfkc] : [t];
+    });
+    const literals = [...new Set(variants.flat())];
     const known = new Set(
-      (db.query(`SELECT literal FROM kanjis WHERE literal IN (${tokens.map(() => "?").join(",")})`).all(...tokens) as { literal: string }[])
+      (db.query(`SELECT literal FROM kanjis WHERE literal IN (${literals.map(() => "?").join(",")})`).all(...literals) as { literal: string }[])
         .map((r) => r.literal),
     );
-    return tokens.map((t) => known.has(t)
-      ? `<a class="kl" href="${base}/${enc(t)}${q ? `?q=${enc(q)}` : ""}">${esc(t)}</a>`
-      : `<span class="kl off">${esc(t)}</span>`).join("");
+    return tokens.map((t, i) => {
+      const target = variants[i].find((v) => known.has(v));
+      return target
+        ? `<a class="kl" href="${base}/${enc(target)}${q ? `?q=${enc(q)}` : ""}">${esc(t)}</a>`
+        : `<span class="kl off">${esc(t)}</span>`;
+    }).join("");
   };
 
   const details = [
