@@ -10,7 +10,6 @@ CREATE TABLE IF NOT EXISTS kanjis (
   frequency INTEGER,
   grade INTEGER,
   other_forms TEXT,
-  low_priority INTEGER,
   source TEXT NOT NULL CHECK (source IN ('kanjidic2', 'custom'))
 );
 

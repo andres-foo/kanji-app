@@ -29,11 +29,14 @@ if (db.query(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_
   db.run(`ALTER TABLE user_kanjis ADD COLUMN other_forms TEXT`);
 }
 
+// low_priority is derived, not stored: 0 (in scope) when the kanji has a JLPT
+// level or is a school-grade kanji (kyoiku 1-6 or jinmeiyo 8), 1 otherwise.
 db.run(`CREATE TEMP VIEW IF NOT EXISTS kanjis AS
   SELECT k.literal, k.meanings, k.onReadings, k.kunReadings, k.strokes,
          k.jlpt, k.frequency, k.grade, u.components, COALESCE(u.other_forms, k.other_forms) AS other_forms,
          u.story, u.added, u.score, u.added_at, u.unfinished,
-         u.is_component, u.component_group, u.related, k.low_priority,
+         u.is_component, u.component_group, u.related,
+         CASE WHEN k.jlpt IS NOT NULL OR k.grade BETWEEN 1 AND 8 THEN 0 ELSE 1 END AS low_priority,
          u.keyword, u.last_reviewed, u.due_date
   FROM ref.kanjis k
   LEFT JOIN user_kanjis u ON u.literal = k.literal`);
